@@ -2,12 +2,29 @@ package com.druk.lmplayground.models
 
 import android.net.Uri
 import android.os.Environment
+import java.io.File
 
 object ModelInfoProvider {
 
     fun buildModelList(): List<ModelInfo> {
         val path = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-        val files = path.listFiles()
+        val modelPath = File(path, "models")
+        val files = modelPath.listFiles()
+        val ggufFiles = files.filter { it.name.endsWith(".gguf") }
+        val ggufList = mutableListOf<ModelInfo>()
+        ggufFiles.forEach { file ->
+            ggufList.add(
+                ModelInfo(
+                    name = file.name,
+                    file = file,
+                    remoteUri = null,
+                    inputPrefix = "",
+                    inputSuffix = "",
+                    antiPrompt = arrayOf(""),
+                    description = ""
+                )
+            )
+        }
         return listOf(
             ModelInfo(
                 name = "Qwen 3 0.6B",
@@ -178,7 +195,8 @@ object ModelInfoProvider {
                 antiPrompt = arrayOf("<start_of_turn>user", "<start_of_turn>model", "<end_of_turn>"),
                 obsolete = true,
                 description = "8.5 billions parameters language model"
-            )
+            ),
+            *ggufList.toTypedArray(),
         ).filter {
             if (it.obsolete && it.file == null) {
                 // If the model is obsolete and has no file, we don't show it
